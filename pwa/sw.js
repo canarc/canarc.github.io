@@ -1,7 +1,7 @@
-const cacheName = 'ufuk-v1';
+const cacheName = 'ufuk-v2';
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName)
-    .then(cache => cache.addAll(['./', 'dusk.svg', 'manifest.webmanifest', '180.png', '192.png', '512.png']))
+    .then(cache => cache.addAll(['./', 'guide.js', 'dusk.svg', 'manifest.webmanifest', '180.png', '192.png', '512.png']))
     .then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', event => {

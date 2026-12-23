@@ -16,16 +16,20 @@
     body { margin:0; background:#100f23; color:white; font:16px/1.4 system-ui,sans-serif }
     main { max-width:500px; margin:auto; background:#191637; min-height:100svh }
     header { background:url(dusk.svg) center bottom/cover no-repeat, #292363;
-      text-align:center; height:clamp(310px,48svh + env(safe-area-inset-top),550px); padding:calc(18px + env(safe-area-inset-top)) 20px 0 }
+      text-align:center; height:390px; height:calc(clamp(380px,48svh,550px) + env(safe-area-inset-top)); padding:calc(18px + env(safe-area-inset-top)) 20px 0 }
     nav { display:flex; align-items:center; justify-content:space-between; font-weight:650; font-size:19px }
     button { color:white; font:500 14px system-ui; border:1px solid #ffffff60; background:#ffffff12;
       border-radius:30px; padding:10px 16px; cursor:pointer }
     time { display:block; font-size:clamp(66px, min(22vw,11svh),108px); font-weight:300;
       letter-spacing:-.06em; line-height:1.12; font-variant-numeric:tabular-nums }
-    #date { font-weight:500; font-size:15px; margin-top:2vh }
+    #date { font-weight:500; font-size:15px; margin-top:8px }
     section { padding:10px 6% calc(26px + env(safe-area-inset-bottom)) }
     h1 { margin:0; font-size:26px; letter-spacing:-.04em }
-    p { color:#ccc6e3; margin:5px 0 22px }
+    select, #install { width:100%; border-radius:14px; padding:12px; font:600 16px system-ui }
+    select { background:#322b56; color:white; border:1px solid #ffffff42; margin:12px 0 20px }
+    #install { background:#ffc49e; color:#191637; margin-bottom:18px }
+    #notice:not(:empty) { margin-bottom:18px }
+    [hidden] { display:none }
     ol { list-style:none; padding:0; margin:0; display:grid; gap:20px }
     li { display:flex; gap:14px; align-items:center }
     svg { flex:none; width:46px; height:46px; padding:10px; background:#322b56; color:#ffc49e;
@@ -50,8 +54,16 @@
   </header>
   <section id="guide">
     <h1>Ana Ekran’a ekle</h1>
-    <p>Ufuk’u iPhone’unda tek dokunuşla açılan bir masa saati olarak kullan.</p>
-    <ol>
+    <select id="browser" aria-label="Cihazına ve tarayıcına uygun rehberi seç">
+      <option value="ios">iOS 26 ve sonrası · Safari</option>
+      <option value="classic">iOS 18 ve öncesi · Safari</option>
+      <option value="chrome">Android · Chrome</option>
+      <option value="legacy">Android · Eski Chrome menüsü</option>
+      <option value="samsung">Android · Samsung Internet</option>
+    </select>
+    <button type="button" hidden id="install">Ufuk’u yükle</button>
+    <small id="notice" role="status"></small>
+    <ol aria-live="polite">
       <li>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V2m-4 4 4-4 4 4M7 10H4v12h16V10h-3"/></svg>
         <div><b>Safari’de Paylaş’a dokun</b><small>Simgeyi göremiyorsan sayfa menüsünü açıp Paylaş’ı seç.</small></div>
@@ -79,7 +91,7 @@
   setInterval(tick, 1000);
   document.addEventListener('visibilitychange', tick);
 
-  const button = document.querySelector('button');
+  const button = document.querySelector('nav button');
   if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) {
     document.body.classList.add('clock', 'installed');
   }
@@ -90,5 +102,6 @@
   };
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');
 </script>
+  <script src="guide.js"></script>
 </body>
 </html>
