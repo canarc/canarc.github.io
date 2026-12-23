@@ -1,4 +1,12 @@
-const cacheName = 'ufuk-v2';
+const cacheName = 'ufuk-v3';
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: 'window' });
+    const app = windows.find(client => client.url.startsWith(self.registration.scope));
+    return app ? app.focus() : self.clients.openWindow(self.registration.scope);
+  })());
+});
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName)
     .then(cache => cache.addAll(['./', 'guide.js', 'dusk.svg', 'manifest.webmanifest', '180.png', '192.png', '512.png']))

@@ -15,7 +15,7 @@
     * { box-sizing:border-box }
     body { margin:0; background:#100f23; color:white; font:16px/1.4 system-ui,sans-serif }
     main { max-width:500px; margin:auto; background:#191637; min-height:100svh }
-    header { background:url(dusk.svg) center bottom/cover no-repeat, #292363;
+    header { position:relative; background:url(dusk.svg) center bottom/cover no-repeat, #292363;
       text-align:center; height:390px; height:calc(clamp(380px,48svh,550px) + env(safe-area-inset-top)); padding:calc(18px + env(safe-area-inset-top)) 20px 0 }
     nav { display:flex; align-items:center; justify-content:space-between; font-weight:650; font-size:19px }
     button { color:white; font:500 14px system-ui; border:1px solid #ffffff60; background:#ffffff12;
@@ -23,13 +23,21 @@
     time { display:block; font-size:clamp(66px, min(22vw,11svh),108px); font-weight:300;
       letter-spacing:-.06em; line-height:1.12; font-variant-numeric:tabular-nums }
     #date { font-weight:500; font-size:15px; margin-top:8px }
+    .test { position:absolute; inset:auto 0 0; padding:16px 20px;
+      background:linear-gradient(transparent,#191637 75%) }
+    .clock .test { padding-bottom:calc(24px + env(safe-area-inset-bottom)) }
+    #notify { display:inline-flex; align-items:center; gap:8px; background:#ffc49e;
+      color:#191637; font-weight:650; min-height:44px; padding:10px 19px }
+    #notify svg { width:20px; height:20px; padding:0; color:inherit; background:none }
+    #notify:disabled { opacity:.7; cursor:default }
+    #result:not(:empty) { margin-top:9px; color:white }
     section { padding:10px 6% calc(26px + env(safe-area-inset-bottom)) }
     h1 { margin:0; font-size:26px; letter-spacing:-.04em }
     select, #install { width:100%; border-radius:14px; padding:12px; font:600 16px system-ui }
     select { background:#322b56; color:white; border:1px solid #ffffff42; margin:12px 0 20px }
     #install { background:#ffc49e; color:#191637; margin-bottom:18px }
     #notice:not(:empty) { margin-bottom:18px }
-    [hidden] { display:none }
+    [hidden] { display:none !important }
     ol { list-style:none; padding:0; margin:0; display:grid; gap:20px }
     li { display:flex; gap:14px; align-items:center }
     svg { flex:none; width:46px; height:46px; padding:10px; background:#322b56; color:#ffc49e;
@@ -51,6 +59,13 @@
     <nav>Ufuk <button type="button" aria-controls="guide" aria-expanded="true">Rehberi gizle</button></nav>
     <div id="date"></div>
     <time></time>
+    <div class="test">
+      <button id="notify" type="button" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10a7 7 0 0 1 14 0c0 5 2 5 2 7H3c0-2 2-2 2-7M10 20q2 3 4 0M12 2v1"/></svg>
+        Bildirimi dene
+      </button>
+      <small id="result" role="status"></small>
+    </div>
   </header>
   <section id="guide">
     <h1>Ana Ekran’a ekle</h1>
@@ -100,7 +115,70 @@
     button.textContent = hidden ? 'Ana Ekran’a ekle' : 'Rehberi gizle';
     button.setAttribute('aria-expanded', String(!hidden));
   };
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');
+  const notify = document.querySelector('#notify');
+  const result = document.querySelector('#result');
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  async function prepareNotifications() {
+    const needsInstall = ios && !document.body.classList.contains('installed');
+    if (needsInstall) {
+      notify.hidden = true;
+      result.textContent = 'Bildirimleri denemek için iOS 16.4 veya üzeri bir cihazda Ufuk’u Ana Ekran’dan aç.';
+    }
+    if (!('serviceWorker' in navigator)) {
+      notify.hidden = true;
+      if (!needsInstall) result.textContent = 'Bu tarayıcıda bildirim kullanılamıyor.';
+      return;
+    }
+    const registration = await navigator.serviceWorker.register('./sw.js');
+    if (needsInstall) return;
+    if (!window.Notification || !Notification.requestPermission || !registration.showNotification) {
+      notify.hidden = true;
+      result.textContent = 'Bu tarayıcıda bildirim desteklenmiyor.';
+      return;
+    }
+    // The site's root worker may still control the first visit.
+    if (!registration.active) {
+      const worker = registration.installing || registration.waiting;
+      if (!worker) throw new Error('Missing service worker');
+      await new Promise((resolve, reject) => {
+        worker.addEventListener('statechange', () => {
+          if (worker.state === 'activated') resolve();
+          if (worker.state === 'redundant') reject(new Error('Installation failed'));
+        });
+      });
+    }
+    notify.disabled = false;
+    notify.onclick = async () => {
+      notify.disabled = true;
+      result.textContent = '';
+      try {
+        const permission = Notification.permission === 'default'
+          ? await Notification.requestPermission() : Notification.permission;
+        if (permission !== 'granted') {
+          result.textContent = permission === 'denied'
+            ? 'Bildirimler kapalı. Cihaz veya tarayıcı ayarlarından izin verip tekrar dene.'
+            : 'İzin verilmedi. Bildirim gönderilmedi.';
+          return;
+        }
+        await registration.showNotification('Ufuk', {
+          body: 'Deneme bildirimi geldi! Saat ' + timeFormat.format(new Date()),
+          icon: new URL('192.png', location.href).href,
+          lang: 'tr'
+        });
+        result.textContent = 'Test bildirimi gönderildi. Bildirim merkezini kontrol et.';
+      } catch {
+        result.textContent = 'Bildirim gönderilemedi. Bildirim izinlerini kontrol et.';
+      } finally {
+        notify.disabled = false;
+      }
+    };
+  }
+  prepareNotifications().catch(() => {
+    notify.hidden = true;
+    result.textContent = 'Bildirim testi hazırlanamadı. Bağlantını kontrol edip sayfayı yenile.';
+  });
 </script>
   <script src="guide.js"></script>
 </body>
