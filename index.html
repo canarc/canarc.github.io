@@ -22,6 +22,7 @@
   <link rel="manifest" href="/manifest.webmanifest"><script id="vite-plugin-pwa:register-sw" src="/registerSW.js"></script></head>
   <body>
     <div id="root"></div>
+    <a href="/pwa/" style="position:fixed;top:calc(14px + env(safe-area-inset-top));right:16px;z-index:10;padding:12px 18px;background:#101123cc;color:white;border:1px solid #fff5;border-radius:24px;text-decoration:none;font:600 15px system-ui">PWA ↗</a>
     <script>
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", () => {
