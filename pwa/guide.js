@@ -60,7 +60,7 @@ function setupGuide() {
     });
     install.hidden = !pending || selected !== detected || !android;
     notice.textContent = '';
-    if (installed) notice.textContent = 'Ufuk yüklendi. Uygulama simgesinden açabilirsin.';
+    if (installed) notice.textContent = 'Ana ekrandaki simgeden açabilirsin.';
     else if (selected === detected) {
       if (apple && (embedded || !/Version\/.*Safari/.test(ua))) {
         notice.textContent = 'Bu adımları izlemek için bağlantıyı Safari’de aç.';
@@ -99,7 +99,7 @@ function setupGuide() {
     render();
     picker.hidden = true;
     document.querySelector('#guide ol').hidden = true;
-    document.querySelector('h1').textContent = 'Ufuk hazır';
+    document.querySelector('h1').textContent = 'Yükleme tamamlandı';
   });
 }
 

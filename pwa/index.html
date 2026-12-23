@@ -3,50 +3,48 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#292363">
+  <meta name="theme-color" content="#15161a">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Ufuk">
+  <meta name="apple-mobile-web-app-title" content="PWA">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="180.png">
   <link rel="icon" href="192.png">
-  <title>Ufuk · PWA Demo</title>
+  <title>PWA</title>
   <style>
     * { box-sizing:border-box }
-    body { margin:0; background:#100f23; color:white; font:16px/1.4 system-ui,sans-serif }
-    main { max-width:500px; margin:auto; background:#191637; min-height:100svh }
-    header { position:relative; background:url(dusk.svg) center bottom/cover no-repeat, #292363;
-      text-align:center; height:390px; height:calc(clamp(380px,48svh,550px) + env(safe-area-inset-top)); padding:calc(18px + env(safe-area-inset-top)) 20px 0 }
+    body { margin:0; background:#101114; color:white; font:16px/1.4 system-ui,sans-serif }
+    main { max-width:500px; margin:auto; background:#15161a; min-height:100svh }
+    header { display:flex; flex-direction:column; text-align:center;
+      padding:calc(18px + env(safe-area-inset-top)) 6% 0 }
     nav { display:flex; align-items:center; justify-content:space-between; font-weight:650; font-size:19px }
     button { color:white; font:500 14px system-ui; border:1px solid #ffffff60; background:#ffffff12;
       border-radius:30px; padding:10px 16px; cursor:pointer }
     time { display:block; font-size:clamp(66px, min(22vw,11svh),108px); font-weight:300;
       letter-spacing:-.06em; line-height:1.12; font-variant-numeric:tabular-nums }
-    #date { font-weight:500; font-size:15px; margin-top:8px }
-    .test { position:absolute; inset:auto 0 0; padding:16px 20px;
-      background:linear-gradient(transparent,#191637 75%) }
-    .clock .test { padding-bottom:calc(24px + env(safe-area-inset-bottom)) }
-    #notify { display:inline-flex; align-items:center; gap:8px; background:#ffc49e;
-      color:#191637; font-weight:650; min-height:44px; padding:10px 19px }
+    #date { font-weight:500; font-size:15px; margin-top:28px; color:#bec1cb }
+    .test { padding:18px 0 26px; border-bottom:1px solid #ffffff24 }
+    #notify { display:inline-flex; align-items:center; gap:8px; background:#ebefff;
+      color:#15161a; font-weight:650; min-height:44px; padding:10px 19px }
     #notify svg { width:20px; height:20px; padding:0; color:inherit; background:none }
     #notify:disabled { opacity:.7; cursor:default }
     #result:not(:empty) { margin-top:9px; color:white }
-    section { padding:10px 6% calc(26px + env(safe-area-inset-bottom)) }
+    section { padding:24px 6% calc(26px + env(safe-area-inset-bottom)) }
     h1 { margin:0; font-size:26px; letter-spacing:-.04em }
     select, #install { width:100%; border-radius:14px; padding:12px; font:600 16px system-ui }
-    select { background:#322b56; color:white; border:1px solid #ffffff42; margin:12px 0 20px }
-    #install { background:#ffc49e; color:#191637; margin-bottom:18px }
+    select { background:#282a31; color:white; border:1px solid #ffffff42; margin:12px 0 20px }
+    #install { background:#ebefff; color:#15161a; margin-bottom:18px }
     #notice:not(:empty) { margin-bottom:18px }
     [hidden] { display:none !important }
     ol { list-style:none; padding:0; margin:0; display:grid; gap:20px }
     li { display:flex; gap:14px; align-items:center }
-    svg { flex:none; width:46px; height:46px; padding:10px; background:#322b56; color:#ffc49e;
+    svg { flex:none; width:46px; height:46px; padding:10px; background:#282a31; color:#ebefff;
       border-radius:14px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round }
-    small { display:block; color:#ccc6e3; font-size:14px; margin-top:3px }
+    small { display:block; color:#bec1cb; font-size:14px; margin-top:3px }
     .clock section, .installed nav { display:none }
-    .clock header { height:100svh; min-height:320px; padding-top:calc(18px + env(safe-area-inset-top) + 10svh) }
-    .clock nav { transform:translateY(-10svh) }
-    .installed #date { margin-top:9svh }
+    .clock header { min-height:100vh; min-height:100svh }
+    .clock #date { margin-top:auto; padding-top:28px }
+    .clock .test { margin-bottom:auto; padding-bottom:calc(28px + env(safe-area-inset-bottom)); border:0 }
     @media(min-width:501px) {
       main { margin:4vh auto; border-radius:32px; overflow:hidden; min-height:0 }
       .clock main { margin:auto }
@@ -56,7 +54,7 @@
 <body>
 <main>
   <header>
-    <nav>Ufuk <button type="button" aria-controls="guide" aria-expanded="true">Rehberi gizle</button></nav>
+    <nav>PWA <button type="button" aria-controls="guide" aria-expanded="true">Rehberi gizle</button></nav>
     <div id="date"></div>
     <time></time>
     <div class="test">
@@ -76,7 +74,7 @@
       <option value="legacy">Android · Eski Chrome menüsü</option>
       <option value="samsung">Android · Samsung Internet</option>
     </select>
-    <button type="button" hidden id="install">Ufuk’u yükle</button>
+    <button type="button" hidden id="install">Yükle</button>
     <small id="notice" role="status"></small>
     <ol aria-live="polite">
       <li>
@@ -124,7 +122,7 @@
     const needsInstall = ios && !document.body.classList.contains('installed');
     if (needsInstall) {
       notify.hidden = true;
-      result.textContent = 'Bildirimleri denemek için iOS 16.4 veya üzeri bir cihazda Ufuk’u Ana Ekran’dan aç.';
+      result.textContent = 'Bildirimleri denemek için iOS 16.4 veya üzeri bir cihazda uygulamayı Ana Ekran’dan aç.';
     }
     if (!('serviceWorker' in navigator)) {
       notify.hidden = true;
@@ -162,8 +160,8 @@
             : 'İzin verilmedi. Bildirim gönderilmedi.';
           return;
         }
-        await registration.showNotification('Ufuk', {
-          body: 'Deneme bildirimi geldi! Saat ' + timeFormat.format(new Date()),
+        await registration.showNotification('Test bildirimi', {
+          body: 'Saat ' + timeFormat.format(new Date()),
           icon: new URL('192.png', location.href).href,
           lang: 'tr'
         });

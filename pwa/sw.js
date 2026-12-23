@@ -1,4 +1,4 @@
-const cacheName = 'ufuk-v3';
+const cacheName = 'pwa-shell-v5';
 self.addEventListener('notificationclick', event => {
   event.notification.close();
   event.waitUntil((async () => {
@@ -9,12 +9,12 @@ self.addEventListener('notificationclick', event => {
 });
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName)
-    .then(cache => cache.addAll(['./', 'guide.js', 'dusk.svg', 'manifest.webmanifest', '180.png', '192.png', '512.png']))
+    .then(cache => cache.addAll(['./', 'guide.js', 'manifest.webmanifest', '180.png', '192.png', '512.png']))
     .then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', event => {
   event.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k.startsWith('ufuk-') && k !== cacheName).map(k => caches.delete(k))))
+    .then(keys => Promise.all(keys.filter(k => (k.startsWith('pwa-shell-') || /^ufuk-v[1-4]$/.test(k)) && k !== cacheName).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', event => {
